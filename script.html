@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    <title>Sistema de Comentarios</title>
+    <style>
+        body { font-family: "Fredoka"; max-width: 600px; margin: 20px auto; padding: 0 15px; }
+        input, textarea { width: 100%; margin-bottom: 10px; padding: 8px; box-sizing: border-box; }
+        button { padding: 10px 15px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .comentario { border-bottom: 1px solid #ddd; padding: 10px 0; }
+        .autor { font-weight: bold; color: #333; }
+        .fecha { font-size: 0.8em; color: #777; }
+        .imagen {display: block; margin-right: auto ; margin-left: auto; }
+    </style>
+</head>
+<body>
+    
+    <img src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-70E80C127AECCE2AADE0EBEDCCB83B00-Png/150/150/AvatarHeadshot/Webp/noFilter" class="imagen">
+    <h2>Deja un comentario</h2>
+    <form id="form-comentario">
+        <input type="text" id="nombre" placeholder="Tu nombre" required>
+        <textarea id="mensaje" rows="3" placeholder="Escribe tu comentario aquí..." required></textarea>
+        <button type="submit">Publicar comentario</button>
+    </form>
+
+    <hr>
+
+    <h3>Comentarios de la comunidad</h3>
+    <div id="lista-comentarios"></div>
+
+    <script>
+        const form = document.getElementById('form-comentario');
+        const lista = document.getElementById('lista-comentarios');
+
+        // Cargar comentarios guardados al abrir la página
+        let comentarios = JSON.parse(localStorage.getItem('comentarios')) || [];
+        mostrarComentarios();
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // Evita que la página se recargue
+
+            const nuevoComentario = {
+                nombre: document.getElementById('nombre').value,
+                mensaje: document.getElementById('mensaje').value,
+                fecha: new Date().toLocaleString()
+            };
+
+            comentarios.unshift(nuevoComentario); // Agrega el nuevo arriba
+            localStorage.setItem('comentarios', JSON.stringify(comentarios)); // Guarda en memoria
+
+            form.reset(); // Limpia el formulario
+            mostrarComentarios(); // Actualiza la pantalla
+        });
+
+        function mostrarComentarios() {
+            lista.innerHTML = '';
+            comentarios.forEach(c => {
+                lista.innerHTML += `
+                    <div class="comentario">
+                        <div class="autor">${c.nombre} <span class="fecha">- ${c.fecha}</span></div>
+                        <p>${c.mensaje}</p>
+                    </div>
